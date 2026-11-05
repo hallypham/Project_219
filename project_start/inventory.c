@@ -1,5 +1,5 @@
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "inventory.h"
@@ -11,16 +11,17 @@ Sets size to 0 and capacity to INITIAL_BUCKETS
 
 @return a pointer to a new allocated and configured inventory
 */
-Inventory* inventory_create(void) {
-    // TODO: Phase 1
+Inventory *inventory_create(void) {
+  // TODO: Phase 1
 
-    Inventory* inventory;
-    invent = (Inventory *)malloc(sizeof(Inventory));
+  Inventory *inv;
+  inv = (Inventory *)malloc(sizeof(Inventory));
 
-    Items** buckets;
-    buckets = (Items **)calloc(INITIAL_BUCKETS, 0);
+  (*inv).buckets = (Item **)calloc(INITIAL_BUCKETS, sizeof(Item *));
+  (*inv).size = 0;
+  (*inv).capacity = INITIAL_BUCKETS;
 
-    return inventory;
+  return inv;
 }
 
 /*
@@ -35,10 +36,16 @@ for example, "Hello" would hash with
 @param key a pointer to the string to hash
 @return the hash digest (sum of all ascii values)
 */
-long long unsigned int hash_key(const char* key) {
-    // TODO: Phase 1
-    (void)key;
-    return 0;
+long long unsigned int hash_key(const char *key) {
+  // TODO: Phase 1
+
+  long long unsigned int hash_key = 0;
+  while (*key) {
+    hash_key += *key;
+  }
+
+  (void)key;
+  return hash_key;
 }
 
 /*
@@ -58,11 +65,22 @@ the item
 
 @return a pointer to the desired item
 */
-Item* inventory_find(Inventory* inv, const char* name) {
-    // TODO: Phase 1; expand to handle collision chains in Phase 2
-    (void)inv;
-    (void)name;
-    return NULL;
+Item *inventory_find(Inventory *inv, const char *name) {
+  // TODO: Phase 1; expand to handle collision chains in Phase 2
+
+  while (inv) {
+    while ((*inv).buckets) {
+      if (strcmp((*inv).(**buckets).name, name) == 0) { // found item
+        return (*inv).(**buckets);
+      }
+      (*inv).(*buckets)++;
+    }
+    inv++;
+  }
+
+  (void)inv;
+  (void)name;
+  return NULL; // not found
 }
 
 /*
@@ -74,11 +92,14 @@ If the item is not found, 0 is returned.
 
 @return the integer quantity of the item in the inventory
 */
-int inventory_get_quantity(Inventory* inv, const char* name) {
-    // TODO: Phase 1
-    (void)inv;
-    (void)name;
+int inventory_get_quantity(Inventory *inv, const char *name) {
+  // TODO: Phase 1
+
+  if (inventory_find(inv, name) == NULL) {
     return 0;
+  }
+
+  return inventory_find(inv, name)->quantity;
 }
 
 /*
@@ -104,13 +125,18 @@ the proper place to add the pointer.
 @param name A pointer to the string name of the Item
 @param quantity The amount to increase the quantity by
 */
-void inventory_add(Inventory* inv, const char* name, int quantity) {
-    // TODO: Phase 1; extend for collisions/resizing in Phase 2
-    (void)inv;
-    (void)name;
-    (void)quantity;
-}
+void inventory_add(Inventory *inv, const char *name, int quantity) {
+  // TODO: Phase 1; extend for collisions/resizing in Phase 2
 
+  if (inventory_find(inv, name) != NULL) { // in the map
+    inventory_find(inv, name)->quantity = quantity;
+    return;
+  }
+
+  (void)inv;
+  (void)name;
+  (void)quantity;
+}
 
 /*
 This function consumes a quantity of an item from the hash map.
@@ -127,12 +153,12 @@ from the inventory.
 
 @return 1 if the item's quantity is successfully reduced, 0 otherwise
 */
-int inventory_consume(Inventory* inv, const char* name, int quantity) {
-    // TODO: Phase 2
-    (void)inv;
-    (void)name;
-    (void)quantity;
-    return 0;
+int inventory_consume(Inventory *inv, const char *name, int quantity) {
+  // TODO: Phase 2
+  (void)inv;
+  (void)name;
+  (void)quantity;
+  return 0;
 }
 
 /*
@@ -149,11 +175,11 @@ Notes:
 @param name A pointer to the name to remove
 @return 1 if an item is removed, 0 otherwise
 */
-int inventory_remove(Inventory* inv, const char* name) {
-    // TODO: Phase 2
-    (void)inv;
-    (void)name;
-    return 0;
+int inventory_remove(Inventory *inv, const char *name) {
+  // TODO: Phase 2
+  (void)inv;
+  (void)name;
+  return 0;
 }
 
 /*
@@ -169,11 +195,10 @@ Notes:
 
 @param inv A pointer to the inventory
 */
-void inventory_resize(Inventory* inv) {
-    // TODO: Phase 2
-    (void)inv;
+void inventory_resize(Inventory *inv) {
+  // TODO: Phase 2
+  (void)inv;
 }
-
 
 /*
 This function prints the inventory.
@@ -184,9 +209,9 @@ One item per line.
 
 @param inv A pointer to the inventory
 */
-void inventory_print(const Inventory* inv) {
-    // TODO: Phase 3
-    (void)inv;
+void inventory_print(const Inventory *inv) {
+  // TODO: Phase 3
+  (void)inv;
 }
 
 /*
@@ -194,7 +219,7 @@ This function completely deletes and frees up all related memory.
 
 @param inv A pointer to the inventory to free up.
 */
-void inventory_destroy(Inventory* inv) {
-    // TODO: Phase 2
-    (void)inv;
+void inventory_destroy(Inventory *inv) {
+  // TODO: Phase 2
+  (void)inv;
 }
