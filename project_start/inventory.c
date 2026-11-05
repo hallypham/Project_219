@@ -70,7 +70,7 @@ Item *inventory_find(Inventory *inv, const char *name) {
 
   while (inv) {
     while ((*inv).buckets) {
-      if (strcmp((*inv).(**buckets).name, name) == 0) { // found item
+      if (strcmp((*inv).buckets->name, name) == 0) { // found item
         return (*inv).(**buckets);
       }
       (*inv).(*buckets)++;
@@ -133,7 +133,9 @@ void inventory_add(Inventory *inv, const char *name, int quantity) {
     return;
   }
 
-  (void)inv;
+  (*inv).buckets
+
+      (void) inv;
   (void)name;
   (void)quantity;
 }
