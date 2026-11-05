@@ -13,7 +13,14 @@ Sets size to 0 and capacity to INITIAL_BUCKETS
 */
 Inventory* inventory_create(void) {
     // TODO: Phase 1
-    return NULL;
+
+    Inventory* inventory;
+    invent = (Inventory *)malloc(sizeof(Inventory));
+
+    Items** buckets;
+    buckets = (Items **)calloc(INITIAL_BUCKETS, 0);
+
+    return inventory;
 }
 
 /*
