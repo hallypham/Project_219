@@ -17,9 +17,9 @@ Inventory *inventory_create(void) {
   Inventory *inv;
   inv = (Inventory *)malloc(sizeof(Inventory));
 
-  (*inv).buckets = (Item **)calloc(INITIAL_BUCKETS, sizeof(Item *));
-  (*inv).size = 0;
-  (*inv).capacity = INITIAL_BUCKETS;
+  inv->buckets = (Item **)calloc(INITIAL_BUCKETS, sizeof(Item *));
+  inv->size = 0;
+  inv->capacity = INITIAL_BUCKETS;
 
   return inv;
 }
@@ -42,6 +42,7 @@ long long unsigned int hash_key(const char *key) {
   long long unsigned int hash_key = 0;
   while (*key) {
     hash_key += *key;
+    key++;
   }
 
   (void)key;
@@ -68,7 +69,7 @@ the item
 Item *inventory_find(Inventory *inv, const char *name) {
   // TODO: Phase 1; expand to handle collision chains in Phase 2
 
-  while (inv) {
+  while (*inv) {
     while ((*inv).buckets) {
       if (strcmp((*inv).buckets->name, name) == 0) { // found item
         return (*inv).(**buckets);
@@ -133,9 +134,9 @@ void inventory_add(Inventory *inv, const char *name, int quantity) {
     return;
   }
 
-  (*inv).buckets
+  (*inv).(*buckets) =
 
-      (void) inv;
+      (void)inv;
   (void)name;
   (void)quantity;
 }
