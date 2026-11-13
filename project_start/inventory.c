@@ -68,17 +68,14 @@ the item
 */
 Item *inventory_find(Inventory *inv, const char *name) {
   // TODO: Phase 1; expand to handle collision chains in Phase 2
-
-  while (*inv) {
-    while ((*inv).buckets) {
-      if (strcmp((*inv).buckets->name, name) == 0) { // found item
-        return (*inv).(**buckets);
+  for (int i = 0; i < sizeof(inv); i++) {
+    for (int j = 0; j < sizeof(inv[i].* buckets); j++) {
+      if (strcmp(inv[i].buckets[j]->name, name) == 0) { // found item
+        return inv[i].buckets[j];
       }
-      (*inv).(*buckets)++;
     }
     inv++;
   }
-
   (void)inv;
   (void)name;
   return NULL; // not found
