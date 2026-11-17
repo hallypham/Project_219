@@ -72,14 +72,10 @@ Item *inventory_find(Inventory *inv, const char *name) {
     return NULL;
   }
 
-  for (int i = 0; i < inv->size; i++) {
-    if (inv->buckets[i] == NULL && strcmp(inv->buckets[i]->name, name) == 0) {
-      return inv->buckets[i];
-    }
-  }
+  int i = (int)(hash_key(name) % inv->capacity);
+  if (inv->buckets[i] == NULL && strcmp(inv->buckets[i]->name, name) == 0)
+    return inv->buckets[i];
 
-  (void)inv;
-  (void)name;
   return NULL; // not found
 }
 
@@ -128,13 +124,26 @@ the proper place to add the pointer.
 void inventory_add(Inventory *inv, const char *name, int quantity) {
   // TODO: Phase 1; extend for collisions/resizing in Phase 2
 
-  if (inventory_find(inv, name) != NULL) { // in the map
-    inventory_find(inv, name)->quantity = quantity;
+  Item *bucket = inventory_find(inv, name);
+
+  if (bucket != NULL) { // in the map
+    bucket->quantity += quantity;
     return;
   }
 
   Item *new_item = malloc(sizeof(Item));
   new_item->name = calloc(strlen(name) + 1, sizeof(char));
+  strcpy(new_item->name, (char *)name);
+
+  int i = inv->size;
+  if (i >= (inv->capacity * 0.75)) {
+    inv->capacity *= 2;
+    inv = (Inventory *)realloc(inv, sizeof(Inventory) * inv->capacity);
+  }
+
+  new_item->next = NULL;
+  inv->buckets[i - 1]->next = new_item;
+  inv->size += 1;
 
   (void)inv;
   (void)name;
