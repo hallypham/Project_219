@@ -221,8 +221,23 @@ Notes:
 */
 void inventory_resize(Inventory *inv) {
   // TODO: Phase 2
-  inv->capacity *= 2;
-  inv = (Inventory *)realloc(inv, sizeof(Inventory) * inv->capacity);
+  // 1.
+  inv->capacity = (inv->capacity) * 2 + 1;
+  int capa = inv->capacity;
+
+  Inventory *temp = inv;
+  int temp_capa = temp->capacity;
+  inv = inventory_create();
+  inv->capacity = capa;
+
+  // 2.
+  for (int i = 0; i < temp_capa; i++) {
+    Item *item = temp->buckets[i];
+    for (int j = 0; j < (item->quantity); j++) {
+      int key = (int)(hash_key(item[j].name) % capa);
+      inventory_add(inv, item[j].name, item[j].quantity);
+    }
+  }
 
   (void)inv;
 }
