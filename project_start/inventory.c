@@ -75,14 +75,9 @@ Item *inventory_find(Inventory *inv, const char *name) {
   }
 
   for (int j = 0; j < inv->buckets[i]->quantity; j++) {
-    if (strcmp(inv->buckets[i]->name, name) == 0) {
+    if (strcmp(inv->buckets[i][j].name, name) == 0) {
       return inv->buckets[i];
     }
-  }
-
-  if (strcmp(inv->buckets[i]->name, name) == 0) {
-
-    return inv->buckets[i];
   }
 
   return NULL; // not found
