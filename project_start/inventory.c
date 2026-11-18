@@ -68,13 +68,22 @@ the item
 */
 Item *inventory_find(Inventory *inv, const char *name) {
   // TODO: Phase 1; expand to handle collision chains in Phase 2
-  if (inv == NULL || name == NULL) {
+  int i = (int)(hash_key(name) % inv->capacity);
+
+  if (inv == NULL || name == NULL || inv->buckets[i] == NULL) {
     return NULL;
   }
 
-  int i = (int)(hash_key(name) % inv->capacity);
-  if (inv->buckets[i] == NULL && strcmp(inv->buckets[i]->name, name) == 0)
+  for (int j = 0; j < inv->buckets[i]->quantity; j++) {
+    if (strcmp(inv->buckets[i]->name, name) == 0) {
+      return inv->buckets[i];
+    }
+  }
+
+  if (strcmp(inv->buckets[i]->name, name) == 0) {
+
     return inv->buckets[i];
+  }
 
   return NULL; // not found
 }
@@ -126,24 +135,32 @@ void inventory_add(Inventory *inv, const char *name, int quantity) {
 
   Item *bucket = inventory_find(inv, name);
 
-  if (bucket != NULL) { // in the map
+  // Item is already in the map
+  if (bucket != NULL) {
     bucket->quantity += quantity;
     return;
   }
 
-  Item *new_item = malloc(sizeof(Item));
+  // 1. + 2.
+  Item *new_item = malloc(sizeof(Item)); // missing somthg here
   new_item->name = calloc(strlen(name) + 1, sizeof(char));
-  strcpy(new_item->name, (char *)name);
 
-  int i = inv->size;
-  if (i >= (inv->capacity * 0.75)) {
-    inv->capacity *= 2;
-    inv = (Inventory *)realloc(inv, sizeof(Inventory) * inv->capacity);
+  // 3. + 4.
+  strcpy(new_item->name, (char *)name);
+  new_item->quantity = quantity;
+  new_item->next = NULL;
+
+  // 5.
+  inv->size += 1;
+
+  // 6.
+  if (inv->size <= (inv->capacity * 0.75)) {
+    inventory_resize(inv);
   }
 
-  new_item->next = NULL;
-  inv->buckets[i - 1]->next = new_item; // segmentation fault here
-  inv->size += 1;
+  // 7.
+  int i = (int)(hash_key(name) % inv->capacity);
+  inv->buckets[i]->next = new_item;
 
   (void)inv;
   (void)name;
@@ -209,6 +226,9 @@ Notes:
 */
 void inventory_resize(Inventory *inv) {
   // TODO: Phase 2
+  inv->capacity *= 2;
+  inv = (Inventory *)realloc(inv, sizeof(Inventory) * inv->capacity);
+
   (void)inv;
 }
 
