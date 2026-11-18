@@ -142,7 +142,7 @@ void inventory_add(Inventory *inv, const char *name, int quantity) {
   }
 
   new_item->next = NULL;
-  inv->buckets[i - 1]->next = new_item;
+  inv->buckets[i - 1]->next = new_item; // segmentation fault here
   inv->size += 1;
 
   (void)inv;
