@@ -40,12 +40,11 @@ long long unsigned int hash_key(const char *key) {
   // TODO: Phase 1
 
   long long unsigned int hash_key = 0;
-  while (*key) {
+  while (key) {
     hash_key += *key;
     key++;
   }
 
-  (void)key;
   return hash_key;
 }
 
@@ -126,18 +125,20 @@ the proper place to add the pointer.
 void inventory_add(Inventory *inv, const char *name, int quantity) {
   // TODO: Phase 1; extend for collisions/resizing in Phase 2
 
-  Item *bucket = inventory_find(inv, name);
+  Item *items = malloc(sizeof(Item));
+  items = inventory_find(inv, name);
 
   // Item is already in the map
-  if (bucket != NULL) {
-    bucket->quantity += quantity;
-    bucket = NULL;
+  if (items != NULL) {
+    items->quantity += quantity;
+    free(items->name);
+    free(items);
     return;
   }
 
   // 1. + 2.
-  Item *new_item = malloc(sizeof(Item)); // missing somthg here
-  new_item->name = calloc(strlen(name) + 1, sizeof(char));
+  Item *new_item = (Item *)malloc(sizeof(Item)); // missing somthg here
+  new_item->name = (char *)calloc(strlen(name) + 1, sizeof(char));
 
   // 3. + 4.
   strcpy(new_item->name, (char *)name);
@@ -156,6 +157,8 @@ void inventory_add(Inventory *inv, const char *name, int quantity) {
   int i = (int)(hash_key(name) % inv->capacity);
   inv->buckets[i]->next = new_item;
   new_item = NULL;
+  free(new_item->name);
+  free(new_item);
 }
 
 /*
@@ -175,12 +178,14 @@ from the inventory.
 */
 int inventory_consume(Inventory *inv, const char *name, int quantity) {
   // TODO: Phase 2
-  Item *item = inventory_find(inv, name);
+  Item *item = malloc(sizeof(Item));
+  item = inventory_find(inv, name);
 
   while (item) {
     if (strcmp(item->name, name) == 0) {
       if (item->quantity < quantity) {
-        item = NULL;
+        free(item->name);
+        free(item);
         return 0;
       }
 
@@ -194,7 +199,8 @@ int inventory_consume(Inventory *inv, const char *name, int quantity) {
     inventory_remove(inv, name);
   }
 
-  item = NULL;
+  free(item->name);
+  free(item);
   return 1;
 }
 
@@ -214,9 +220,8 @@ Notes:
 */
 int inventory_remove(Inventory *inv, const char *name) {
   // TODO: Phase 2
-  Item *items = inventory_find(inv, name);
-  if (items == NULL) {
-    items = NULL;
+
+  if (inventory_find(inv, name) == NULL) {
     return 0;
   }
 
@@ -231,7 +236,7 @@ int inventory_remove(Inventory *inv, const char *name) {
         inv->buckets[key] = inv->buckets[key]->next;
         free(temp->name);
         free(temp);
-        return 1;
+        break;
       }
 
       // If the item is in the middle or the last of the linked list
@@ -240,11 +245,14 @@ int inventory_remove(Inventory *inv, const char *name) {
       free(inv->buckets[key]);
       inv->size--;
 
-      return 1;
+      break;
     }
     prev = inv->buckets[key]; // update prev
   }
-  return 0;
+
+  free(prev->name);
+  free(prev);
+  return 1;
 }
 
 /*
@@ -267,7 +275,8 @@ void inventory_resize(Inventory *inv) {
   }
 
   // 1.
-  Item **old_buckets = inv->buckets;
+  Item **old_buckets = (Item **)malloc(sizeof(Item *));
+  old_buckets = inv->buckets;
   int old_capacity = inv->capacity;
   inv->capacity = old_capacity * 2 + 1;
   inv->buckets = (Item **)calloc(inv->capacity, sizeof(Item *));
@@ -295,8 +304,6 @@ void inventory_resize(Inventory *inv) {
 
   // 3.
   free(old_buckets);
-
-  (void)inv;
 }
 
 /*
