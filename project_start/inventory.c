@@ -74,10 +74,8 @@ Item *inventory_find(Inventory *inv, const char *name) {
     return NULL;
   }
 
-  for (int j = 0; j < inv->buckets[i]->quantity; j++) {
-    if (strcmp(inv->buckets[i][j].name, name) == 0) {
-      return inv->buckets[i];
-    }
+  if (strcmp(inv->buckets[i]->name, name) == 0) {
+    return inv->buckets[i];
   }
 
   return NULL; // not found
@@ -201,6 +199,14 @@ Notes:
 */
 int inventory_remove(Inventory *inv, const char *name) {
   // TODO: Phase 2
+  Item *buckets = inventory_find(inv, name);
+  if (buckets == NULL) {
+    return 0;
+  }
+
+  for (int i = 0; i < buckets->quantity; i++) {
+  }
+
   (void)inv;
   (void)name;
   return 0;
@@ -221,23 +227,37 @@ Notes:
 */
 void inventory_resize(Inventory *inv) {
   // TODO: Phase 2
-  // 1.
-  inv->capacity = (inv->capacity) * 2 + 1;
-  int capa = inv->capacity;
+  if (inv == NULL) {
+    return;
+  }
 
-  Inventory *temp = inv;
-  int temp_capa = temp->capacity;
-  inv = inventory_create();
-  inv->capacity = capa;
+  // 1.
+  Item **old_buckets = inv->buckets;
+  int old_capacity = inv->capacity;
+  inv->capacity = old_capacity * 2 + 1;
+  inv->buckets = (Item **)calloc(inv->capacity, sizeof(Item *));
 
   // 2.
-  for (int i = 0; i < temp_capa; i++) {
-    Item *item = temp->buckets[i];
-    for (int j = 0; j < (item->quantity); j++) {
-      int key = (int)(hash_key(item[j].name) % capa);
-      inventory_add(inv, item[j].name, item[j].quantity);
+  for (int i = 0; i < old_capacity; i++) {
+    Item *item = old_buckets[i];
+    if (item == NULL) {
+      continue;
+    }
+
+    item->next = NULL;
+    int key = (int)(hash_key(item->name) % inv->capacity);
+    Item *new_item = inv->buckets[key];
+
+    while (item) {
+      while (new_item->next != NULL) {
+        new_item++;
+      }
+      new_item->next = item;
     }
   }
+
+  // 3.
+  free(old_buckets);
 
   (void)inv;
 }
