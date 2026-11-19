@@ -131,6 +131,7 @@ void inventory_add(Inventory *inv, const char *name, int quantity) {
   // Item is already in the map
   if (bucket != NULL) {
     bucket->quantity += quantity;
+    bucket = NULL;
     return;
   }
 
@@ -154,10 +155,7 @@ void inventory_add(Inventory *inv, const char *name, int quantity) {
   // 7.
   int i = (int)(hash_key(name) % inv->capacity);
   inv->buckets[i]->next = new_item;
-
-  (void)inv;
-  (void)name;
-  (void)quantity;
+  new_item = NULL;
 }
 
 /*
@@ -182,6 +180,7 @@ int inventory_consume(Inventory *inv, const char *name, int quantity) {
   while (item) {
     if (strcmp(item->name, name) == 0) {
       if (item->quantity < quantity) {
+        item = NULL;
         return 0;
       }
 
@@ -195,6 +194,7 @@ int inventory_consume(Inventory *inv, const char *name, int quantity) {
     inventory_remove(inv, name);
   }
 
+  item = NULL;
   return 1;
 }
 
@@ -216,6 +216,7 @@ int inventory_remove(Inventory *inv, const char *name) {
   // TODO: Phase 2
   Item *items = inventory_find(inv, name);
   if (items == NULL) {
+    items = NULL;
     return 0;
   }
 
@@ -243,9 +244,6 @@ int inventory_remove(Inventory *inv, const char *name) {
     }
     prev = inv->buckets[key]; // update prev
   }
-
-  (void)inv;
-  (void)name;
   return 0;
 }
 
@@ -322,5 +320,18 @@ This function completely deletes and frees up all related memory.
 */
 void inventory_destroy(Inventory *inv) {
   // TODO: Phase 2
-  (void)inv;
+  while (inv) {
+    for (int i = 0; i < (int)(inv->capacity); i++) {
+      Item *items = inv->buckets[i];
+      Item *temp = NULL;
+      do {
+        items->name = NULL;
+        temp = items->next;
+        items->next = NULL;
+      } while (temp->next != NULL);
+      free(inv->buckets[i]);
+    }
+    free(inv->buckets);
+  }
+  free(inv);
 }
