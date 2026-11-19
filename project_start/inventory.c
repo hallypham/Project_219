@@ -177,10 +177,25 @@ from the inventory.
 */
 int inventory_consume(Inventory *inv, const char *name, int quantity) {
   // TODO: Phase 2
-  (void)inv;
-  (void)name;
-  (void)quantity;
-  return 0;
+  Item *item = inventory_find(inv, name);
+
+  while (item) {
+    if (strcmp(item->name, name) == 0) {
+      if (item->quantity < quantity) {
+        return 0;
+      }
+
+      item->quantity -= quantity;
+      break;
+    }
+  }
+
+  // if (quantity == 0) {remove; return 1}
+  if (item->quantity == 0) {
+    inventory_remove(inv, name);
+  }
+
+  return 1;
 }
 
 /*
