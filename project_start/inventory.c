@@ -199,12 +199,34 @@ Notes:
 */
 int inventory_remove(Inventory *inv, const char *name) {
   // TODO: Phase 2
-  Item *buckets = inventory_find(inv, name);
-  if (buckets == NULL) {
+  Item *items = inventory_find(inv, name);
+  if (items == NULL) {
     return 0;
   }
 
-  for (int i = 0; i < buckets->quantity; i++) {
+  int key = (int)(hash_key(name) % inv->capacity);
+  Item *prev = NULL;
+
+  while (inv->buckets[key]) {
+    if (strcmp(inv->buckets[key]->name, name) == 0) {
+      // If the item is the first
+      if (prev == NULL) {
+        Item *temp = inv->buckets[key];
+        inv->buckets[key] = inv->buckets[key]->next;
+        free(temp->name);
+        free(temp);
+        return 1;
+      }
+
+      // If the item is in the middle or the last of the linked list
+      prev->next = inv->buckets[key]->next;
+      free(inv->buckets[key]->name);
+      free(inv->buckets[key]);
+      inv->size--;
+
+      return 1;
+    }
+    prev = inv->buckets[key]; // update prev
   }
 
   (void)inv;
@@ -254,6 +276,8 @@ void inventory_resize(Inventory *inv) {
       }
       new_item->next = item;
     }
+
+    free(item);
   }
 
   // 3.
