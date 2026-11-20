@@ -40,7 +40,7 @@ long long unsigned int hash_key(const char *key) {
   // TODO: Phase 1
 
   long long unsigned int hash_key = 0;
-  while (key) {
+  while (*key) {
     hash_key += *key;
     key++;
   }
@@ -125,14 +125,11 @@ the proper place to add the pointer.
 void inventory_add(Inventory *inv, const char *name, int quantity) {
   // TODO: Phase 1; extend for collisions/resizing in Phase 2
 
-  Item *items = malloc(sizeof(Item));
-  items = inventory_find(inv, name);
+  Item *items = inventory_find(inv, name);
 
   // Item is already in the map
   if (items != NULL) {
     items->quantity += quantity;
-    free(items->name);
-    free(items);
     return;
   }
 
@@ -143,22 +140,19 @@ void inventory_add(Inventory *inv, const char *name, int quantity) {
   // 3. + 4.
   strcpy(new_item->name, (char *)name);
   new_item->quantity = quantity;
-  new_item->next = NULL;
 
   // 5.
   inv->size += 1;
 
   // 6.
-  if (inv->size <= (inv->capacity * 0.75)) {
+  if (inv->size >= (inv->capacity * 0.75)) {
     inventory_resize(inv);
   }
 
   // 7.
   int i = (int)(hash_key(name) % inv->capacity);
-  inv->buckets[i]->next = new_item;
-  new_item = NULL;
-  free(new_item->name);
-  free(new_item);
+  new_item->next = inv->buckets[i];
+  inv->buckets[i] = new_item;
 }
 
 /*
@@ -178,29 +172,22 @@ from the inventory.
 */
 int inventory_consume(Inventory *inv, const char *name, int quantity) {
   // TODO: Phase 2
-  Item *item = malloc(sizeof(Item));
-  item = inventory_find(inv, name);
+  Item *item = inventory_find(inv, name);
 
-  while (item) {
-    if (strcmp(item->name, name) == 0) {
-      if (item->quantity < quantity) {
-        free(item->name);
-        free(item);
-        return 0;
-      }
-
-      item->quantity -= quantity;
-      break;
-    }
+  // Item not found or the quantity available is less than the quantity
+  // requested
+  if (item == NULL || item->quantity < quantity) {
+    return 0;
   }
+
+  // Otherwise:
+  item->quantity -= quantity;
 
   // if (quantity == 0) {remove; return 1}
   if (item->quantity == 0) {
     inventory_remove(inv, name);
   }
 
-  free(item->name);
-  free(item);
   return 1;
 }
 
@@ -227,32 +214,30 @@ int inventory_remove(Inventory *inv, const char *name) {
 
   int key = (int)(hash_key(name) % inv->capacity);
   Item *prev = NULL;
+  Item *now = inv->buckets[key];
 
-  while (inv->buckets[key]) {
+  while (now->next != NULL) {
     if (strcmp(inv->buckets[key]->name, name) == 0) {
       // If the item is the first
       if (prev == NULL) {
-        Item *temp = inv->buckets[key];
         inv->buckets[key] = inv->buckets[key]->next;
-        free(temp->name);
-        free(temp);
         break;
       }
 
       // If the item is in the middle or the last of the linked list
       prev->next = inv->buckets[key]->next;
-      free(inv->buckets[key]->name);
-      free(inv->buckets[key]);
+      free(now->name);
+      free(now);
       inv->size--;
 
-      break;
+      return 1;
     }
-    prev = inv->buckets[key]; // update prev
+    // Update prev and now
+    prev = now;
+    now = now->next;
   }
 
-  free(prev->name);
-  free(prev);
-  return 1;
+  return 0;
 }
 
 /*
@@ -283,22 +268,23 @@ void inventory_resize(Inventory *inv) {
 
   // 2.
   for (int i = 0; i < old_capacity; i++) {
-    Item *item = old_buckets[i];
+    Item *item = malloc(sizeof(Item));
+    item = old_buckets[i];
     if (item == NULL) {
       continue;
     }
 
     item->next = NULL;
     int key = (int)(hash_key(item->name) % inv->capacity);
-    Item *new_item = inv->buckets[key];
 
     while (item) {
-      while (new_item->next != NULL) {
-        new_item++;
+      while (inv->buckets[key]->next != NULL) {
+        (inv->buckets[key])++;
       }
-      new_item->next = item;
+      inv->buckets[key]->next = item;
     }
 
+    free(item->name);
     free(item);
   }
 
@@ -329,14 +315,14 @@ void inventory_destroy(Inventory *inv) {
   // TODO: Phase 2
   while (inv) {
     for (int i = 0; i < (int)(inv->capacity); i++) {
-      Item *items = inv->buckets[i];
-      Item *temp = NULL;
+      Item *temp_next = malloc(sizeof(Item));
       do {
-        items->name = NULL;
-        temp = items->next;
-        items->next = NULL;
-      } while (temp->next != NULL);
+        inv->buckets[i]->name = NULL;
+        temp_next = inv->buckets[i]->next;
+        inv->buckets[i]->next = NULL;
+      } while (temp_next->next != NULL);
       free(inv->buckets[i]);
+      free(temp_next);
     }
     free(inv->buckets);
   }
