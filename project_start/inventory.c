@@ -67,14 +67,19 @@ the item
 */
 Item *inventory_find(Inventory *inv, const char *name) {
   // TODO: Phase 1; expand to handle collision chains in Phase 2
-  int i = (int)(hash_key(name) % inv->capacity);
 
-  if (inv == NULL || name == NULL || inv->buckets[i] == NULL) {
+  if (inv == NULL || name == NULL) {
     return NULL;
   }
 
-  if (strcmp(inv->buckets[i]->name, name) == 0) {
-    return inv->buckets[i];
+  int i = (int)(hash_key(name) % inv->capacity);
+  Item *now = inv->buckets[i];
+
+  while (now != NULL) {
+    if (strcmp(now->name, name) == 0) {
+      return now;
+    }
+    now = now->next;
   }
 
   return NULL; // not found
@@ -128,7 +133,7 @@ void inventory_add(Inventory *inv, const char *name, int quantity) {
   Item *items = inventory_find(inv, name);
 
   // Item is already in the map
-  if (items != NULL) {
+  if (items != NULL) { // might be better if use while to check
     items->quantity += quantity;
     return;
   }
