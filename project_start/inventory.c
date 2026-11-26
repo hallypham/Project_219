@@ -273,34 +273,29 @@ void inventory_resize(Inventory *inv) {
   }
 
   // 1.
-  Inventory *old = inv;
-  inv->capacity = inv->capacity * 2 + 1;
-  inv->buckets = (Item **)calloc(inv->capacity, sizeof(Item *));
-  inv->size = old->size;
+  int old_capacity = (int)inv->capacity;
+  inv->capacity = old_capacity * 2 + 1;
+  Item **old = inv->buckets;
+  inv->buckets = (Item **)calloc(old_capacity, sizeof(Item *));
 
   // 2.
-  Item *item = NULL;
   for (int i = 0; i < old_capacity; i++) {
-    item = old_buckets[i];
-    if (item == NULL) {
+    Item *items = old[i];
+    if (items == NULL) {
       continue;
     }
 
-    while (item != NULL) {
-      int key = (int)(hash_key(item->name) % inv->capacity);
-      inv->buckets[key]->name = item->name;
-      inv->buckets[key]->quantity = item->quantity;
-      inv->buckets[key]->next = NULL;
-      item++;
-    }
+    int key = (int)(hash_key(items->name) % inv->capacity);
+    Item *temp_next = items->next;
 
-    Item *temp = item;
-    free(temp->name);
-    free(temp);
+    items->next = inv->buckets[key];
+    inv->buckets[key] = items;
+
+    items = temp_next;
   }
 
   // 3.
-  free(old_buckets);
+  free(old);
 }
 
 /*
