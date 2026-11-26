@@ -221,18 +221,26 @@ int inventory_remove(Inventory *inv, const char *name) {
   Item *prev = NULL;
   Item *now = inv->buckets[key];
 
-  while (now->next != NULL) {
-    if (strcmp(inv->buckets[key]->name, name) == 0) {
+  while (now != NULL) {
+    if (strcmp(now->name, name) == 0) {
       // If the item is the first
       if (prev == NULL) {
-        inv->buckets[key] = inv->buckets[key]->next;
-        break;
+        inv->buckets[key] = now->next;
+
+        Item *temp = now;
+        free(temp->name);
+        free(temp);
+
+        inv->size--;
+        return 1;
       }
 
       // If the item is in the middle or the last of the linked list
-      prev->next = inv->buckets[key]->next;
-      free(now->name);
-      free(now);
+      prev->next = now->next;
+
+      Item *temp = now;
+      free(temp->name);
+      free(temp);
       inv->size--;
 
       return 1;
@@ -265,32 +273,30 @@ void inventory_resize(Inventory *inv) {
   }
 
   // 1.
-  Item **old_buckets = (Item **)malloc(sizeof(Item *));
-  old_buckets = inv->buckets;
-  int old_capacity = inv->capacity;
-  inv->capacity = old_capacity * 2 + 1;
+  Inventory *old = inv;
+  inv->capacity = inv->capacity * 2 + 1;
   inv->buckets = (Item **)calloc(inv->capacity, sizeof(Item *));
+  inv->size = old->size;
 
   // 2.
+  Item *item = NULL;
   for (int i = 0; i < old_capacity; i++) {
-    Item *item = malloc(sizeof(Item));
     item = old_buckets[i];
     if (item == NULL) {
       continue;
     }
 
-    item->next = NULL;
-    int key = (int)(hash_key(item->name) % inv->capacity);
-
-    while (item) {
-      while (inv->buckets[key]->next != NULL) {
-        (inv->buckets[key])++;
-      }
-      inv->buckets[key]->next = item;
+    while (item != NULL) {
+      int key = (int)(hash_key(item->name) % inv->capacity);
+      inv->buckets[key]->name = item->name;
+      inv->buckets[key]->quantity = item->quantity;
+      inv->buckets[key]->next = NULL;
+      item++;
     }
 
-    free(item->name);
-    free(item);
+    Item *temp = item;
+    free(temp->name);
+    free(temp);
   }
 
   // 3.
