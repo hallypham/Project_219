@@ -140,7 +140,14 @@ void inventory_add(Inventory *inv, const char *name, int quantity) {
 
   // 1. + 2.
   Item *new_item = (Item *)malloc(sizeof(Item)); // missing somthg here
+  if (new_item == NULL) {
+    return;
+  }
+
   new_item->name = (char *)calloc(strlen(name) + 1, sizeof(char));
+  if (new_item->name == NULL) {
+    return;
+  }
 
   // 3. + 4.
   strcpy(new_item->name, (char *)name);
@@ -232,6 +239,7 @@ int inventory_remove(Inventory *inv, const char *name) {
         free(temp);
 
         inv->size--;
+
         return 1;
       }
 
@@ -268,6 +276,7 @@ Notes:
 */
 void inventory_resize(Inventory *inv) {
   // TODO: Phase 2
+
   if (inv == NULL) {
     return;
   }
@@ -276,7 +285,7 @@ void inventory_resize(Inventory *inv) {
   int old_capacity = (int)inv->capacity;
   inv->capacity = old_capacity * 2 + 1;
   Item **old = inv->buckets;
-  inv->buckets = (Item **)calloc(old_capacity, sizeof(Item *));
+  inv->buckets = (Item **)calloc(inv->capacity, sizeof(Item *));
 
   // 2.
   for (int i = 0; i < old_capacity; i++) {
@@ -285,13 +294,15 @@ void inventory_resize(Inventory *inv) {
       continue;
     }
 
-    int key = (int)(hash_key(items->name) % inv->capacity);
-    Item *temp_next = items->next;
+    while (items != NULL) {
+      int key = (int)(hash_key(items->name) % inv->capacity);
+      Item *temp_next = items->next;
 
-    items->next = inv->buckets[key];
-    inv->buckets[key] = items;
+      items->next = inv->buckets[key];
+      inv->buckets[key] = items;
 
-    items = temp_next;
+      items = temp_next;
+    }
   }
 
   // 3.
@@ -319,18 +330,17 @@ This function completely deletes and frees up all related memory.
 */
 void inventory_destroy(Inventory *inv) {
   // TODO: Phase 2
-  while (inv) {
-    for (int i = 0; i < (int)(inv->capacity); i++) {
-      Item *temp_next = malloc(sizeof(Item));
-      do {
-        inv->buckets[i]->name = NULL;
-        temp_next = inv->buckets[i]->next;
-        inv->buckets[i]->next = NULL;
-      } while (temp_next->next != NULL);
-      free(inv->buckets[i]);
-      free(temp_next);
+  if (inv == NULL)
+    return;
+  for (int i = 0; i < (int)(inv->capacity); i++) {
+    Item *current = inv->buckets[i];
+    while (current != NULL) {
+      Item *temp_next = current->next;
+      free(current->name);
+      free(current);
+      current = temp_next;
     }
-    free(inv->buckets);
   }
+  free(inv->buckets);
   free(inv);
 }
