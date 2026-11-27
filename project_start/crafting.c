@@ -1,8 +1,8 @@
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-#include "inventory.h"
 #include "crafting.h"
+#include "inventory.h"
 #include "recipes.h"
 
 /*
@@ -26,9 +26,34 @@ To modify the inventory call functions from inventory.c
 
 @return 0 on failure, 1 on success
 */
-int craft_item(Inventory* inv, const char* target) {
-    // TODO: Phase 3
-    (void)inv;
-    (void)target;
+int craft_item(Inventory *inv, const char *target) {
+  // TODO: Phase 3
+
+  // 1.
+  if (inv == NULL || target == NULL) {
     return 0;
+  }
+
+  const Recipe *recipe = recipe_find(target);
+
+  if (inventory_find(inv, recipe->ingredient_a) == NULL ||
+      inventory_find(inv, recipe->ingredient_b) == NULL) {
+    return 0;
+  }
+
+  // 2.
+  if (inventory_find(inv, recipe->ingredient_a)->quantity < recipe->amount_a ||
+      inventory_find(inv, recipe->ingredient_b)->quantity < recipe->amount_b) {
+    return 0;
+  }
+
+  // 3.
+  inventory_consume(inv, recipe->ingredient_a, recipe->amount_a);
+  inventory_consume(inv, recipe->ingredient_b, recipe->amount_b);
+  inventory_add(inv, recipe->result, 1);
+  return 1;
+
+  (void)inv;
+  (void)target;
+  return 0;
 }
