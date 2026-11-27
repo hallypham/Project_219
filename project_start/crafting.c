@@ -52,8 +52,4 @@ int craft_item(Inventory *inv, const char *target) {
   inventory_consume(inv, recipe->ingredient_b, recipe->amount_b);
   inventory_add(inv, recipe->result, 1);
   return 1;
-
-  (void)inv;
-  (void)target;
-  return 0;
 }
