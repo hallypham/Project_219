@@ -320,6 +320,19 @@ One item per line.
 */
 void inventory_print(const Inventory *inv) {
   // TODO: Phase 3
+  if (inv == NULL) {
+    printf("Inventory is empty.\n");
+    return;
+  }
+
+  for (int i = 0; i < (int)(inv->capacity); i++) {
+    Item *current = inv->buckets[i];
+    while (current != NULL) {
+      printf("%s: %d\n", current->name, current->quantity);
+      current = current->next;
+    }
+  }
+
   (void)inv;
 }
 
