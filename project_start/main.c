@@ -31,8 +31,7 @@ int main(void) {
 
   // Create an inventory and print the initial banner
   Inventory *inv = inventory_create();
-  printf("Well this is the banner!\n(Because I don't see anything in the "
-         "sample output for the banner.)\n");
+  printf("Hellooooooooooooooo\n");
 
   // Use getchar() to collect command line at a time
   char ch;
