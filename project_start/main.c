@@ -46,10 +46,46 @@ int main(void) {
       Command *cmd;
       if (parse_command(line, cmd) == 1) {
         // Use a switch statement to handle the parsed command type
-        switch (cmd->cmd) {}
+        switch (cmd->cmd) {
+        case CMD_GATHER:
+          inventory_add(inv, cmd->item, cmd->quantity);
+          break;
+        case CMD_USE:
+          inventory_consume(inv, cmd->item, cmd->quantity);
+          break;
+        case CMD_FIND:
+          inventory_find(inv, cmd->item);
+          break;
+        case CMD_INVENTORY:
+          inventory_print(inv);
+          break;
+        case CMD_DISCARD:
+          inventory_remove(inv, cmd->item);
+          break;
+        case CMD_CRAFT:
+          craft_item(inv, cmd->item);
+          break;
+        case CMD_STATS:
+          printf("Size: %d; Capacity: %d\n", inv->size, inv->capacity);
+          break;
+        case CMD_QUIT:
+          inventory_destroy(inv);
+          printf("Goodbye!\n");
+          return 0;
+          break;
+        case CMD_AUTOCRAFT:
+          autocraft_item(inv, cmd->item);
+          break;
+        default:
+          printf("Invalid command.\n");
+          break;
+        }
+        i = 0;
       }
-    }
-    line[i] = ch;
+    } else
+      line[i] = ch;
+    // Continue until a quit command or EOF; support an EOF without a final
+    // newline.
   }
 
   // Free all inventory memory
