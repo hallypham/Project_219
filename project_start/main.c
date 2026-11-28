@@ -1,12 +1,11 @@
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-#include "inventory.h"
-#include "crafting.h"
 #include "autocraft.h"
+#include "crafting.h"
+#include "inventory.h"
 #include "parser.h"
 #include "recipes.h"
-
 
 /*
 PHASE 3 - THE CRAFTING TABLE
@@ -28,6 +27,10 @@ extra-credit functionality has been implemented.
 You may design your own additional functions to organize this program.
 */
 int main(void) {
-    // TODO: Phase 3
-    return 0;
+  // TODO: Phase 3
+
+  // Create an inventory
+  inventory_create();
+
+  return 0;
 }
