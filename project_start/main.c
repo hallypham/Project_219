@@ -26,17 +26,17 @@ extra-credit functionality has been implemented.
 
 You may design your own additional functions to organize this program.
 */
-int main(void) {
+int main() {
   // TODO: Phase 3
 
   // Create an inventory and print the initial banner
   Inventory *inv = inventory_create();
-  printf("Hellooooooooooooooo\n");
+  /* printf("Hellooooooooooooooo\n"); */ // mismatch the output :(
 
   // Use getchar() to collect command line at a time
   char ch;
   char *line = (char *)malloc(sizeof(char) * BUFFER_SIZE);
-  Command *cmd;
+  Command *cmd = (Command *)malloc(sizeof(Command));
 
   for (int i = 0; (ch = getchar()) != EOF && i < BUFFER_SIZE; i++) {
     if (ch == '\n') {
@@ -51,16 +51,16 @@ int main(void) {
           inventory_add(inv, cmd->item, cmd->quantity);
           break;
         case CMD_USE:
-          if (inventory_consume(inv, cmd->item, cmd->quantity) == 1)
-            printf("Successful consuming the item!\n");
-          else
-            printf("Remove failed!\n");
+          if (!inventory_consume(inv, cmd->item, cmd->quantity)) {
+            printf("Cannot use %s:\n", cmd->item);
+          }
           break;
         case CMD_FIND:
-          if (inventory_find(inv, cmd->item) == NULL)
-            printf("Item not found!\n");
-          else {
-            printf("Item is found in the inventory!\n");
+          if (inventory_find(inv, cmd->item) != NULL) {
+            printf("%s: %d\n", cmd->item,
+                   inventory_get_quantity(inv, cmd->item));
+          } else {
+            printf("%s: 0\n", cmd->item);
           }
           break;
         case CMD_INVENTORY:
@@ -68,35 +68,41 @@ int main(void) {
           break;
         case CMD_DISCARD:
           if (inventory_remove(inv, cmd->item) == 1)
-            printf("Successful removing the item!\n");
+            printf("Discarded %s.\n", cmd->item);
           else
-            printf("Remove failed!\n");
+            printf("Cannot discard %s:\n", cmd->item);
           break;
         case CMD_CRAFT:
           if (craft_item(inv, cmd->item) == 1)
-            printf("Successful crafting the item!\n");
-          else
-            printf("Craft failed!\n");
+            printf("Crafted %s!\n", cmd->item);
+          else if (!recipe_find(cmd->item)) {
+            printf("Unknown recipe: %s.\n", cmd->item);
+          } else
+            printf("Cannot craft %s:\n", cmd->item);
           break;
         case CMD_STATS:
-          printf("Size: %d; Capacity: %d\n", inv->size, inv->capacity);
+          printf("Distinct entries: %d | Buckets: %d\n", inv->size,
+                 inv->capacity);
           break;
         case CMD_QUIT:
+          // Free all the memory
+          free(line);
+          free(cmd);
           inventory_destroy(inv);
-          printf("Goodbye!\n");
+          printf("Goodbye, adventurer!\n");
           return 0;
           break;
         case CMD_AUTOCRAFT:
           if (autocraft_item(inv, cmd->item) == 1)
-            printf("Successful autocrafting the item!\n");
+            printf("Successfully crafted %s!\n", cmd->item);
           else
-            printf("Autocraft failed!\n");
+            printf("Cannot autocraft %s:\n", cmd->item);
           break;
         default:
           printf("Invalid command.\n");
           break;
         }
-        i = 0;
+        i = -1;
       } else // if parse_command() == 0
         printf("Invalid command.\n");
     } else // if ch != '\n'
@@ -105,10 +111,12 @@ int main(void) {
     // newline.
   }
 
-  // Free all inventory memory
+  // Free all the memory
+  free(line);
+  free(cmd);
   inventory_destroy(inv);
 
   // Printing the goodbye message and exiting
-  printf("Goodbye!");
+  printf("Goodbye, adventurer!");
   return 0;
 }
