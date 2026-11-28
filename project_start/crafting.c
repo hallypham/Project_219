@@ -36,7 +36,7 @@ int craft_item(Inventory *inv, const char *target) {
 
   const Recipe *recipe = recipe_find(target);
 
-  if (inventory_find(inv, recipe->ingredient_a) == NULL ||
+  if (recipe == NULL || inventory_find(inv, recipe->ingredient_a) == NULL ||
       inventory_find(inv, recipe->ingredient_b) == NULL) {
     return 0;
   }
