@@ -29,8 +29,33 @@ You may design your own additional functions to organize this program.
 int main(void) {
   // TODO: Phase 3
 
-  // Create an inventory
-  inventory_create();
+  // Create an inventory and print the initial banner
+  Inventory *inv = inventory_create();
+  printf("Well this is the banner!\n(Because I don't see anything in the "
+         "sample output for the banner.)\n");
 
+  // Use getchar() to collect command line at a time
+  char ch;
+  char *line = (char *)malloc(sizeof(char) * BUFFER_SIZE);
+  for (int i = 0; (ch = getchar()) != EOF && i < BUFFER_SIZE; i++) {
+    if (ch == '\n') {
+      line[i] = '\0';
+
+      // Parse the command lines to the instructor-provided parse_command()
+      // And execute each supported command
+      Command *cmd;
+      if (parse_command(line, cmd) == 1) {
+        // Use a switch statement to handle the parsed command type
+        switch (cmd->cmd) {}
+      }
+    }
+    line[i] = ch;
+  }
+
+  // Free all inventory memory
+  inventory_destroy(inv);
+
+  // Printing the goodbye message and exiting
+  printf("Goodbye!");
   return 0;
 }
