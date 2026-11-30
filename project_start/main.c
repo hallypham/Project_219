@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "autocraft.h"
 #include "crafting.h"
@@ -38,8 +39,9 @@ int main() {
   char *line = (char *)malloc(sizeof(char) * BUFFER_SIZE);
   Command *cmd = (Command *)malloc(sizeof(Command));
 
-  for (int i = 0; (ch = getchar()) != EOF && i < BUFFER_SIZE; i++) {
-    if (ch == '\n') {
+  for (int i = 0; i < BUFFER_SIZE; i++) {
+    ch = getchar();
+    if (ch == '\n' || ch == EOF) {
       line[i] = '\0';
 
       // Parse the command lines to the instructor-provided parse_command()
@@ -102,9 +104,17 @@ int main() {
           printf("Invalid command.\n");
           break;
         }
-        i = -1;
       } else // if parse_command() == 0
         printf("Invalid command.\n");
+      if (ch == EOF) {
+        // Free all the memory
+        free(line);
+        free(cmd);
+        inventory_destroy(inv);
+        printf("Goodbye, adventurer!\n");
+        return 0;
+      }
+      i = -1;
     } else // if ch != '\n'
       line[i] = ch;
     // Continue until a quit command or EOF; support an EOF without a final
