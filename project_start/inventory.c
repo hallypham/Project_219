@@ -320,7 +320,7 @@ One item per line.
 */
 void inventory_print(const Inventory *inv) {
   // TODO: Phase 3
-  if (inv == NULL) {
+  if (inv == NULL || inv->size == 0) {
     printf("Inventory is empty.\n");
     return;
   }
